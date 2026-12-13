@@ -6,4 +6,5 @@ Int-Ball2を動かすにあたって制作・改良したコード一覧。　>>
 cd C:\erasers_D
 ```
 
-[coordinates]座標移動する
+[coordinates]座標移動コード
+[improvement]座標移動コードの改良版
