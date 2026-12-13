@@ -11,3 +11,4 @@ cd C:\erasers_D
 | :--- | :--- |
 | `coordinates` | 座標移動コード |
 | `improvement` | 座標移動コードの改良版 |
+| `information` | コードについての情報等一覧 |
