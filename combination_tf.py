@@ -11,7 +11,7 @@ tfを使うことでよりスムーズに移動するようにしました。
 ☆ついでに座標への移動・円軌道を両方搭載しました。
 　ステップを増やしたり減らしたりすることで決められた座標への移動をすることができます。
 
-Int-Ball2を座標に応じて動かすときは基本的にこのコードを利用してください。
+斜め移動をする時に、tfがきちんと反応するかどうかは確認していません。動かなかった場合はL135[NEAR_THRESHOLD]の値を変更してください。
 tf実装完了。
 """
 
@@ -132,7 +132,7 @@ def mission_start():
         rate = rospy.Rate(10)  # 10Hz（0.1秒ごと）にチェック
         
         near_count = 0
-        NEAR_THRESHOLD = 0.2 
+        NEAR_THRESHOLD = 0.2   #目標座標の20cm以内に近づいたら到着と見なす。
 
         while not rospy.is_shutdown():
             current_pose = get_current_pose()
