@@ -9,7 +9,15 @@ rqt_image_viewとは[ROS のカメラ画像（トピック）を画面に表示�
 /camera_main/…	メインカメラ（1台）。同じ4種類	なし（1台では距離は測れない）	◎ 使える
 /camera_right/…	右カメラ。左と同じ4種類	なし	◎ 使える
 /stereo_debug/disparity	左右から計算した距離を色にした画像	あり（色で）	△ 確認用
-  
+
+トピック	中身
+/camera_*/camera_info	カメラの焦点距離や画像サイズなど（画素と3次元位置を結ぶのに必須）
+/camera_*/parameter_descriptions、parameter_updates	カメラ設定（動的に変えられる項目）の説明と更新
+/camera_*/status、/camera_and_microphone/status	カメラの状態
+…/image_raw/mouse_click	画像表示ウィンドウでクリックした位置
+
+
+ちなみに、深度情報が載っているものはないらしい。
   
 
 `rostopic list | grep -iE "image|camera|ib2"` トピックス一覧の結果
