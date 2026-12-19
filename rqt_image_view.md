@@ -1,9 +1,16 @@
 # rqt_image_view についての知見をまとめる
 rqt_image_viewとは[ROS のカメラ画像（トピック）を画面に表示するための GUI ビューア]らしいです。
-
-
-
-
+  
+トピック	中身	深度	物体認識
+/camera_left/image_raw	左カメラの元画像（800×800）	なし	◎ 使える
+…/compressed	同じ画像を圧縮したもの（通信量を減らす用）	なし	△ 画質が少し落ちる。デコードが必要
+…/compressedDepth	「深度画像」を圧縮する用の枠	なし（名前に注意）	✕
+…/theora	動画形式で圧縮したもの（遠隔の視聴向け）	なし	✕
+/camera_main/…	メインカメラ（1台）。同じ4種類	なし（1台では距離は測れない）	◎ 使える
+/camera_right/…	右カメラ。左と同じ4種類	なし	◎ 使える
+/stereo_debug/disparity	左右から計算した距離を色にした画像	あり（色で）	△ 確認用
+  
+  
 
 `rostopic list | grep -iE "image|camera|ib2"` トピックス一覧の結果
 ```
