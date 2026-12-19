@@ -15,12 +15,13 @@
 　　　　　　動かない。失敗。
 - `ore4` : Claudeに修正を依頼　**動いた**
 　　　　　　本当にカメラは左側しか見えていないみたい。右側カメラは右側がみれていないことがわかった　
+- `ore5` : ore4を修正。`rqt_image_view`から深度を検出することにも成功。
+　　　　　　**このコードを主軸に利用していきます。**
 - 
 
 <!-- 追記用: - `名前` : メモ -->
 
 # 自分用メモ
-```
-curl -L -o ore2.py "https://github.com/Dazai10y/IB2-code/blob/object_recognition/ore2.py"
-```
 https://gemini.google.com/app/2e3bef723c982807?hl=ja
+
+https://claude.ai/chat/1175933f-09a9-3a27-9942-2f45595ffaf9
