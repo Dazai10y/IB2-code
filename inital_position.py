@@ -1,4 +1,6 @@
 python3 -c '
+# Int-Ball2の位置を変更するコードです。定期的な変更ならsim_yamlを変更する方が楽です
+
 import numpy as np
 import rospy
 from gazebo_msgs.msg import ModelState
