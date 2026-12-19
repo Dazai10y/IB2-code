@@ -12,3 +12,6 @@
 - 
 
 <!-- 追記用: - `名前` : メモ -->
+
+
+https://gemini.google.com/app/2e3bef723c982807?hl=ja
