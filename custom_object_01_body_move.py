@@ -6,7 +6,7 @@ from scipy.spatial.transform import Rotation
 p_ba = np.array([10.936, -3.386, 4.121])
 r_ba = Rotation.from_quat([-0.707, 0.707, 0.0, 0.0])
 
-x_ac = np.array([2.0, 0.0, -0.7])
+x_ac = np.array([1.5, 0.0, 0.0])
 #移動させたい座標を入力↑
 
 x, y, z = [float(v) for v in np.round(p_ba + r_ba.apply(x_ac), 3)]
