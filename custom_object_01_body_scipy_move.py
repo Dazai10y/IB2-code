@@ -1,4 +1,6 @@
 python3 -c '
+#このコードはscipyを利用しています。
+
 import numpy as np
 import rospy
 from gazebo_msgs.msg import ModelState
