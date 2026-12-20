@@ -5,6 +5,12 @@ Int-Ball2 ステレオ視差による側面障害物回避ユーザーノード�
 
 流れ:  start(id=1) → -90度旋回（左カメラを正面へ） → ステレオで距離を測り、近ければ「止まる」
 
+■ 3つの使い方（~preset）。rosparam は前の値が残り続けるので、これ1つで切り替えるのが確実です
+    turn_only : 実際に旋回だけして終わる          （dry_run=False, 旋回あり, 回避なし）
+    observe   : ゴールは送らず、距離と物体の位置をログに出す（dry_run=True,  旋回なし, 回避あり）
+    run       : 旋回してから、実際に回避を動かす    （dry_run=False, 旋回あり, 回避あり）
+  旋回は絶対角度なので、すでに旋回済みでも、もう一度 run しても同じ向きになります。
+
 ■ 回避の考え方（ore4 からの大きな変更）
   ステレオカメラが見ているのは機体の左側(body +Y)だけ。従来の「カメラと反対へ退避」は、
   カメラに見えていない側（ドッキングステーション側）へ動く設計で、衝突しました。
@@ -14,6 +20,8 @@ Int-Ball2 ステレオ視差による側面障害物回避ユーザーノード�
     retreat      : 従来の退避（見えない側へ動く。後方が空いていると分かっている場所でのみ）
 
 パラメータ（~ は /stereo_avoidance_node/ 。start のたびに読み直す）:
+  ~preset             (なし)     : まとめ設定。turn_only / observe / run のどれか。指定すると、
+                                   dry_run / turn_before_avoid / run_avoidance はこの値が優先される
   ~dry_run            True       : Trueの間は /ctl/command/goal を送らない（ログのみ）
   ~avoid_mode         hold       : hold / toward_clear / retreat
   ~safe_dist          0.45       : 「近すぎる」とみなす距離 [m]（bodyの原点から）
@@ -531,6 +539,11 @@ class UserTemplate:
 
     MAX_MSG_SIZE = 800
     STALE_SEC = 1.0   # これより古いステレオ結果は「不明」として扱う
+    PRESETS = {
+        'turn_only': dict(dry_run=False, turn_before_avoid=True, run_avoidance=False),
+        'observe':   dict(dry_run=True,  turn_before_avoid=False, run_avoidance=True),
+        'run':       dict(dry_run=False, turn_before_avoid=True, run_avoidance=True),
+    }
 
     def __init__(self):
         rospy.init_node('stereo_avoidance_node')
@@ -572,8 +585,19 @@ class UserTemplate:
         mode = "DRY-RUN" if self.__dry_run else "LIVE"
         return f"{prefix}: node started ({mode}, frame={self.__goal_frame}) - waiting for /ib2_user/start"
 
+    def __param(self, name, default):
+        """~preset が指定されていれば、その値を優先する。なければ個別のパラメータを読む"""
+        preset = str(rospy.get_param('~preset', ''))
+        if preset in self.PRESETS and name in self.PRESETS[preset]:
+            return self.PRESETS[preset][name]
+        return rospy.get_param('~' + name, default)
+
     def __load_params(self):
-        self.__dry_run = bool(rospy.get_param('~dry_run', True))
+        self.__preset = str(rospy.get_param('~preset', ''))
+        if self.__preset and self.__preset not in self.PRESETS:
+            rospy.logwarn(f"preset='{self.__preset}' は不正です（turn_only / observe / run）。無視します")
+            self.__preset = ''
+        self.__dry_run = bool(self.__param('dry_run', True))
         mode = str(rospy.get_param('~avoid_mode', 'hold'))
         if mode not in ('hold', 'toward_clear', 'retreat'):
             rospy.logwarn(f"avoid_mode='{mode}' は不正です。hold にします")
@@ -586,11 +610,11 @@ class UserTemplate:
         self.__hold_resend_sec = float(rospy.get_param('~hold_resend_sec', 5.0))
         self.__stall_sec = float(rospy.get_param('~stall_sec', 8.0))
         self.__max_avoid_count = int(rospy.get_param('~max_avoid_count', 5))
-        self.__turn_before_avoid = bool(rospy.get_param('~turn_before_avoid', True))
+        self.__turn_before_avoid = bool(self.__param('turn_before_avoid', True))
         self.__turn_yaw_deg = float(rospy.get_param('~turn_yaw_deg', -90.0))
         self.__turn_wait_sec = float(rospy.get_param('~turn_wait_sec', 30.0))
         self.__turn_tol_deg = float(rospy.get_param('~turn_tol_deg', 8.0))
-        self.__run_avoidance = bool(rospy.get_param('~run_avoidance', True))
+        self.__run_avoidance = bool(self.__param('run_avoidance', True))
         self.__run_time_sec = float(rospy.get_param('~run_time_sec', 120.0))
         self.__goal_frame = str(rospy.get_param('~goal_frame', 'dock_body'))
         self.__goal_header_frame = str(rospy.get_param('~goal_header_frame', 'iss_body'))
@@ -763,7 +787,8 @@ class UserTemplate:
         mode = "DRY-RUN" if self.__dry_run else "LIVE"
         self.__status = f"STARTED: avoidance running ({mode}, frame={self.__goal_frame})"
         rospy.logwarn(
-            f"avoidance start: node={rospy.get_name()} dry_run={self.__dry_run} avoid_mode={self.__avoid_mode} "
+            f"avoidance start: node={rospy.get_name()} preset={self.__preset or '-'} dry_run={self.__dry_run} "
+            f"avoid_mode={self.__avoid_mode} "
             f"pose_frame={self.__goal_frame} header_frame={self.__goal_header_frame} "
             f"turn={self.__turn_before_avoid}({self.__turn_yaw_deg}deg) run_avoidance={self.__run_avoidance} "
             f"safe_dist={self.__safe_dist} avoid_step={self.__avoid_step} max_avoid_count={self.__max_avoid_count}"
@@ -777,7 +802,11 @@ class UserTemplate:
         if self.__stop_requested:
             return
         if not self.__run_avoidance:
-            self.__status = "TURN ONLY: finished (run_avoidance=false)"
+            if self.__turn_before_avoid:
+                self.__status = "TURN ONLY: finished (run_avoidance=false)"
+            else:
+                self.__status = ("NOTHING TO DO: turn_before_avoid=false かつ run_avoidance=false です。"
+                                 "rosparam の値が前回のまま残っていないか確認してください")
             rospy.logwarn(self.__status)
             return
 
@@ -852,7 +881,7 @@ class UserTemplate:
         while (not self.__stop_requested and not rospy.is_shutdown()
                and rospy.Time.now() - start_time < run_time):
             # dry_run だけは実行中も読み直す（rosparam set で切り替えられる）
-            self.__dry_run = bool(rospy.get_param('~dry_run', True))
+            self.__dry_run = bool(self.__param('dry_run', True))
 
             obs = self.__detector.get_latest_obstacle()
             pose = self.__get_current_pose()
