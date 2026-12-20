@@ -17,11 +17,14 @@
 　　本当にカメラは左側しか見えていないみたい。右側カメラは右側がみれていないことがわかった　
 - `ore5` : ore4を修正。`rqt_image_view`から深度を検出することにも成功。  
 　　**このコードを主軸に利用していきます。**
-- 
+- `ore6` :　Claude。画像データから物体の位置を座標として取得・壁との判別をつけることに成功。
+- `ore7` : Gemini。Gemini移動版。**成功**
 
 <!-- 追記用: - `名前` : メモ -->
 
 # 自分用メモ
+`curl -fsSL "https://raw.githubusercontent.com/Dazai10y/IB2-code/object_recognition/ore7.py" -o /home/nvidia/ore7.py && chmod +x /home/nvidia/ore7.py`
+
 https://gemini.google.com/app/2e3bef723c982807?hl=ja
 
 https://claude.ai/chat/1175933f-09a9-3a27-9942-2f45595ffaf9
